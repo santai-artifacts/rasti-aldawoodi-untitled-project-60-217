@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Snake Game</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -12,124 +13,179 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Share Tech Mono', monospace;
+            background: #050510;
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
+            overflow: hidden;
+        }
+
+        /* Animated scanline overlay */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 255, 255, 0.015) 2px,
+                rgba(0, 255, 255, 0.015) 4px
+            );
+            pointer-events: none;
+            z-index: 100;
         }
 
         .container {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 30px;
+            gap: 28px;
+            position: relative;
+            z-index: 1;
         }
 
         h1 {
-            color: white;
-            font-size: 2.5rem;
-            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-            margin-bottom: 10px;
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            font-size: 2.8rem;
+            color: #00ffff;
+            text-shadow:
+                0 0 10px rgba(0, 255, 255, 0.8),
+                0 0 30px rgba(0, 255, 255, 0.4),
+                0 0 60px rgba(0, 255, 255, 0.2);
+            letter-spacing: 4px;
+            margin-bottom: 6px;
         }
 
         .game-wrapper {
             position: relative;
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-            padding: 20px;
+            border-radius: 16px;
+            padding: 18px;
+            background: #0a0a1a;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.15),
+                0 0 60px rgba(0, 255, 255, 0.06),
+                inset 0 0 40px rgba(0, 0, 50, 0.8);
             overflow: hidden;
+        }
+
+        /* Corner decorations */
+        .game-wrapper::before,
+        .game-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border-color: #00ffff;
+            border-style: solid;
+        }
+        .game-wrapper::before {
+            top: 6px; left: 6px;
+            border-width: 2px 0 0 2px;
+        }
+        .game-wrapper::after {
+            bottom: 6px; right: 6px;
+            border-width: 0 2px 2px 0;
         }
 
         canvas {
             display: block;
-            background: #1a1a2e;
-            border-radius: 12px;
+            border-radius: 8px;
             max-width: 100%;
             height: auto;
+            border: 1px solid rgba(0, 255, 255, 0.15);
         }
 
         .score-board {
             display: flex;
-            gap: 30px;
+            gap: 24px;
             justify-content: center;
-            margin-top: 20px;
-            color: white;
-            font-weight: 600;
+            margin-top: 18px;
+            font-family: 'Orbitron', monospace;
         }
 
         .score-item {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 8px;
+            gap: 6px;
         }
 
         .score-label {
-            font-size: 0.9rem;
-            opacity: 0.8;
+            font-size: 0.7rem;
+            color: rgba(0, 255, 255, 0.5);
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 3px;
         }
 
         .score-value {
-            font-size: 2rem;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 10px 20px;
-            border-radius: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #00ffff;
+            background: rgba(0, 255, 255, 0.07);
+            padding: 8px 20px;
+            border-radius: 6px;
             min-width: 80px;
             text-align: center;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
         }
 
         .controls {
             display: flex;
-            gap: 15px;
+            gap: 12px;
             justify-content: center;
             flex-wrap: wrap;
         }
 
         button {
-            padding: 12px 30px;
-            font-size: 1rem;
-            font-weight: 600;
-            border: none;
-            border-radius: 10px;
+            padding: 11px 26px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-family: 'Orbitron', monospace;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            border-radius: 6px;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.2s ease;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 2px;
+            background: rgba(0, 255, 255, 0.05);
+            color: #00ffff;
+            text-shadow: 0 0 8px rgba(0, 255, 255, 0.5);
         }
 
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            flex: 1;
-            min-width: 150px;
+        button:hover:not(:disabled) {
+            background: rgba(0, 255, 255, 0.15);
+            border-color: #00ffff;
+            box-shadow: 0 0 16px rgba(0, 255, 255, 0.3);
+            transform: translateY(-1px);
         }
 
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-primary:active {
+        button:active:not(:disabled) {
             transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
         }
 
         .game-over-screen {
             position: absolute;
             inset: 0;
-            background: rgba(0, 0, 0, 0.95);
+            background: rgba(0, 0, 10, 0.96);
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 20px;
+            gap: 18px;
             z-index: 10;
-            border-radius: 12px;
+            border-radius: 8px;
         }
 
         .game-over-screen.active {
@@ -137,68 +193,63 @@
         }
 
         .game-over-screen h2 {
-            color: #ff6b6b;
-            font-size: 2.5rem;
-            text-shadow: 0 2px 10px rgba(255, 107, 107, 0.5);
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            color: #ff2d78;
+            font-size: 2.4rem;
+            letter-spacing: 3px;
+            text-shadow:
+                0 0 10px rgba(255, 45, 120, 0.8),
+                0 0 30px rgba(255, 45, 120, 0.4);
         }
 
         .game-over-screen p {
-            color: white;
-            font-size: 1.2rem;
-            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+            letter-spacing: 1px;
         }
 
         .game-over-screen .final-score {
-            color: #ffd700;
-            font-size: 1.5rem;
+            color: #ff9900;
+            font-family: 'Orbitron', monospace;
+            font-size: 1.4rem;
             font-weight: 700;
+            text-shadow: 0 0 12px rgba(255, 153, 0, 0.7);
+            border: 1px solid rgba(255, 153, 0, 0.3);
+            padding: 10px 24px;
+            border-radius: 6px;
+            background: rgba(255, 153, 0, 0.07);
         }
 
         .instructions {
-            background: rgba(255, 255, 255, 0.1);
-            color: white;
-            padding: 15px 25px;
-            border-radius: 12px;
-            font-size: 0.95rem;
+            color: rgba(0, 255, 255, 0.55);
+            font-size: 0.88rem;
             text-align: center;
             max-width: 400px;
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
+            letter-spacing: 1px;
+            border: 1px solid rgba(0, 255, 255, 0.1);
+            padding: 12px 22px;
+            border-radius: 6px;
+            background: rgba(0, 255, 255, 0.03);
         }
 
         .instructions strong {
-            color: #ffd700;
+            color: #ff9900;
+            text-shadow: 0 0 8px rgba(255, 153, 0, 0.5);
         }
 
         @media (max-width: 600px) {
-            h1 {
-                font-size: 1.8rem;
-            }
-
-            .score-board {
-                gap: 15px;
-            }
-
-            .score-value {
-                font-size: 1.5rem;
-                padding: 8px 15px;
-            }
-
-            .instructions {
-                font-size: 0.85rem;
-                padding: 12px 20px;
-            }
-
-            button {
-                padding: 10px 20px;
-                font-size: 0.9rem;
-            }
+            h1 { font-size: 1.8rem; }
+            .score-board { gap: 14px; }
+            .score-value { font-size: 1.4rem; padding: 7px 14px; }
+            .instructions { font-size: 0.8rem; padding: 10px 16px; }
+            button { padding: 9px 18px; font-size: 0.75rem; }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>🐍 Snake Game</h1>
+        <h1>// SNAKE //</h1>
 
         <div class="instructions">
             Use <strong>arrow keys</strong> or <strong>WASD</strong> to move. Don't hit the walls or yourself!
@@ -276,64 +327,101 @@
             return newFood;
         }
 
+        let foodPulse = 0;
+
         function drawGame() {
-            // Clear canvas
-            ctx.fillStyle = '#1a1a2e';
+            // Background
+            ctx.fillStyle = '#050510';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // Draw grid (subtle)
-            ctx.strokeStyle = '#2a2a4e';
+            // Subtle grid
+            ctx.strokeStyle = 'rgba(0, 255, 255, 0.04)';
             ctx.lineWidth = 0.5;
             for (let i = 0; i <= tileCount; i++) {
                 ctx.beginPath();
                 ctx.moveTo(i * gridSize, 0);
                 ctx.lineTo(i * gridSize, canvas.height);
                 ctx.stroke();
-
                 ctx.beginPath();
                 ctx.moveTo(0, i * gridSize);
                 ctx.lineTo(canvas.width, i * gridSize);
                 ctx.stroke();
             }
 
-            // Draw snake
-            snake.forEach((segment, index) => {
+            // Draw snake body (tail to head so head renders on top)
+            for (let index = snake.length - 1; index >= 0; index--) {
+                const segment = snake[index];
+                const t = index / Math.max(snake.length - 1, 1); // 0=head, 1=tail
+                const x = segment.x * gridSize;
+                const y = segment.y * gridSize;
+                const pad = index === 0 ? 1 : 2;
+                const size = gridSize - pad * 2;
+
                 if (index === 0) {
-                    // Head
-                    ctx.fillStyle = '#4ade80';
-                    ctx.shadowColor = 'rgba(74, 222, 128, 0.5)';
-                    ctx.shadowBlur = 10;
+                    // Head — bright cyan with strong glow
+                    ctx.shadowColor = 'rgba(0, 255, 255, 0.9)';
+                    ctx.shadowBlur = 18;
+                    ctx.fillStyle = '#00ffff';
+                    ctx.beginPath();
+                    ctx.roundRect(x + pad, y + pad, size, size, 4);
+                    ctx.fill();
+
+                    // Eyes
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#050510';
+                    const eyeSize = 3;
+                    const ex = dx === 1 ? x + size - 4 : dx === -1 ? x + 5 : x + size / 2 - 5;
+                    const ey = dy === 1 ? y + size - 4 : dy === -1 ? y + 5 : y + size / 2 - eyeSize / 2;
+                    const ex2 = dx !== 0 ? ex : ex + 10;
+                    const ey2 = dy !== 0 ? ey + 6 : ey;
+                    ctx.fillRect(ex, ey, eyeSize, eyeSize);
+                    ctx.fillRect(ex2, ey2, eyeSize, eyeSize);
                 } else {
-                    // Body
-                    ctx.fillStyle = '#22c55e';
-                    ctx.shadowColor = 'rgba(34, 197, 94, 0.3)';
-                    ctx.shadowBlur = 5;
+                    // Body — fades from cyan to deep violet toward tail
+                    const r = Math.round(0 + t * 80);
+                    const g = Math.round(220 - t * 180);
+                    const b = Math.round(255 - t * 30);
+                    const alpha = 0.9 - t * 0.35;
+                    ctx.shadowColor = `rgba(${r}, ${g}, ${b}, ${0.6 - t * 0.4})`;
+                    ctx.shadowBlur = 10 - t * 6;
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha})`;
+                    ctx.beginPath();
+                    ctx.roundRect(x + pad, y + pad, size, size, 3);
+                    ctx.fill();
                 }
-
-                ctx.fillRect(
-                    segment.x * gridSize + 1,
-                    segment.y * gridSize + 1,
-                    gridSize - 2,
-                    gridSize - 2
-                );
-            });
+            }
 
             ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
 
-            // Draw food
-            ctx.fillStyle = '#ff6b6b';
-            ctx.shadowColor = 'rgba(255, 107, 107, 0.6)';
-            ctx.shadowBlur = 15;
+            // Food — pulsing hot-pink diamond with glow
+            foodPulse += 0.07;
+            const pulse = 0.85 + Math.sin(foodPulse) * 0.15;
+            const fx = food.x * gridSize + gridSize / 2;
+            const fy = food.y * gridSize + gridSize / 2;
+            const fr = (gridSize / 2 - 2) * pulse;
+
+            ctx.shadowColor = 'rgba(255, 45, 120, 0.9)';
+            ctx.shadowBlur = 20 + Math.sin(foodPulse) * 8;
+            ctx.fillStyle = '#ff2d78';
             ctx.beginPath();
-            ctx.arc(
-                food.x * gridSize + gridSize / 2,
-                food.y * gridSize + gridSize / 2,
-                gridSize / 2 - 2,
-                0,
-                Math.PI * 2
-            );
+            ctx.moveTo(fx, fy - fr);
+            ctx.lineTo(fx + fr * 0.65, fy);
+            ctx.lineTo(fx, fy + fr);
+            ctx.lineTo(fx - fr * 0.65, fy);
+            ctx.closePath();
             ctx.fill();
-            ctx.shadowColor = 'transparent';
+
+            // Inner highlight
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'rgba(255, 180, 210, 0.6)';
+            ctx.beginPath();
+            ctx.moveTo(fx, fy - fr * 0.5);
+            ctx.lineTo(fx + fr * 0.3, fy - fr * 0.1);
+            ctx.lineTo(fx, fy);
+            ctx.lineTo(fx - fr * 0.3, fy - fr * 0.1);
+            ctx.closePath();
+            ctx.fill();
         }
 
         function update() {
@@ -473,6 +561,19 @@
             if (key === 'a' && dx === 0) { nextDx = -1; nextDy = 0; }
             if (key === 'd' && dx === 0) { nextDx = 1; nextDy = 0; }
         });
+
+        // roundRect polyfill for older browsers
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+                this.beginPath();
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+            };
+        }
 
         // Initialize
         resetGame();
